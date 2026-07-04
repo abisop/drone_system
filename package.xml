@@ -4,7 +4,7 @@
   <name>drone_system</name>
   <version>0.1.0</version>
   <description>Simulation of drone chase</description>
-  <maintainer email="user@example.com">User</maintainer>
+  <maintainer email="abhishekchoithani24@gmail.com">User</maintainer>
   <license>Apache-2.0</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
