@@ -18,7 +18,7 @@ def generate_launch_description():
     pkg_ros_gz_sim = get_package_share_directory('ros_gz_sim')
     
     # Locate the world and model files
-    world_file = os.path.join(pkg_visual_follow, 'config', 'worlds', 'visual_follow_me.sdf')
+    world_file = os.path.join(pkg_visual_follow, 'config', 'worlds', 'drone_system.sdf')
     model_path = os.path.join(pkg_visual_follow, 'config', 'models')
     
     config_file_path = os.path.join(pkg_visual_follow, 'launch', 'server.config')
@@ -66,7 +66,7 @@ def generate_launch_description():
         ],
         additional_env={
             'PX4_GZ_STANDALONE': '1',
-            'PX4_GZ_WORLD': 'visual_follow_me'
+            'PX4_GZ_WORLD': 'drone_system'
         },
         output='screen'
     )
@@ -82,12 +82,12 @@ def generate_launch_description():
                 '/cmd_path@geometry_msgs/msg/PoseArray]gz.msgs.Pose_V',
                 
                 # GZ -> ROS (Sensors)
-                '/world/visual_follow_me/model/x500_gimbal_0/link/camera_link/sensor/camera/image@sensor_msgs/msg/Image[gz.msgs.Image',
-                '/world/visual_follow_me/model/x500_gimbal_0/link/camera_link/sensor/camera/camera_info@sensor_msgs/msg/CameraInfo[gz.msgs.CameraInfo'
+                '/world/drone_system/model/x500_gimbal_0/link/camera_link/sensor/camera/image@sensor_msgs/msg/Image[gz.msgs.Image',
+                '/world/drone_system/model/x500_gimbal_0/link/camera_link/sensor/camera/camera_info@sensor_msgs/msg/CameraInfo[gz.msgs.CameraInfo'
             ],
             remappings=[
-                ('/world/visual_follow_me/model/x500_gimbal_0/link/camera_link/sensor/camera/image', '/camera/image_raw'),
-                ('/world/visual_follow_me/model/x500_gimbal_0/link/camera_link/sensor/camera/camera_info', '/camera/camera_info')
+                ('/world/drone_system/model/x500_gimbal_0/link/camera_link/sensor/camera/image', '/camera/image_raw'),
+                ('/world/drone_system/model/x500_gimbal_0/link/camera_link/sensor/camera/camera_info', '/camera/camera_info')
             ],
             output='screen'
     )

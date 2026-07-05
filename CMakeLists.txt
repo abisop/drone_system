@@ -1,6 +1,8 @@
 cmake_minimum_required(VERSION 3.8)
 project(drone_system)
 
+option(SOURCE_IS_CAMERA "Source is camera" OFF)
+
 # Default to C++17
 if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
   add_compile_options(-Wall -Wextra -Wpedantic)
@@ -17,22 +19,25 @@ find_package(rclcpp REQUIRED)
 find_package(sensor_msgs REQUIRED)
 find_package(ament_cmake REQUIRED)
 
-find_package(OpenCV REQUIRED )
-find_package(cv_bridge REQUIRED)
+
 
 find_package(keyboard_msgs REQUIRED)
 
+find_package(OpenCV REQUIRED )
+find_package(cv_bridge REQUIRED)
+
 include_directories( ${OpenCV_INCLUDE_DIRS} )
 
-add_executable(vision_processing src/vision_processing_base.cpp)
+if(SOURCE_IS_CAMERA)
+  add_executable(vision_processing src/vision_processing_base.cpp)
 
-ament_target_dependencies(vision_processing rclcpp sensor_msgs cv_bridge OpenCV)
+  ament_target_dependencies(vision_processing rclcpp sensor_msgs cv_bridge OpenCV)
 
-install(TARGETS vision_processing
-  DESTINATION lib/${PROJECT_NAME}
-)
+  install(TARGETS vision_processing
+    DESTINATION lib/${PROJECT_NAME}
+  )
+endif()
 
-#install launch files 
 # Install launch files
 install(DIRECTORY
   launch
