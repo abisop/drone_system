@@ -1,0 +1,2 @@
+#define SIMULATION 
+#define POS_SRC_IS_GENERATED 

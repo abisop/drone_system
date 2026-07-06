@@ -72,7 +72,17 @@ install(DIRECTORY
 # Install scripts
 install(PROGRAMS
   scripts/path_publisher.py
+  scripts/trajectory_sim.py
   DESTINATION lib/${PROJECT_NAME}
 )
+
+# Install simulation scripts
+install(DIRECTORY
+  src/sim/
+  DESTINATION lib/${PROJECT_NAME}
+  USE_SOURCE_PERMISSIONS
+)
+
+
 
 ament_package()
