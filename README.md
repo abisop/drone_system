@@ -1,4 +1,8 @@
+
 # drone_system
+
+https://github.com/user-attachments/assets/a6bc19d1-b0e8-4728-a9fa-03c220478973
+
 
 This project runs a ROS 2 + Gazebo + PX4 simulation stack. For a fresh Ubuntu machine, the following steps are a practical baseline for getting the stack up and running.
 
@@ -22,6 +26,8 @@ sudo update-locale LC_ALL=en_US.UTF-8 LANG=en_US.UTF-8
 
 sudo apt install -y software-properties-common
 sudo add-apt-repository universe
+
+
 
 sudo curl -sSL https://raw.githubusercontent.com/ros/rosdistro/master/ros.key \
   -o /usr/share/keyrings/ros-archive-keyring.gpg
