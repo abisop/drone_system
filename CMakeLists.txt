@@ -21,15 +21,14 @@ find_package(ament_cmake REQUIRED)
 
 
 
-find_package(keyboard_msgs REQUIRED)
-
-find_package(OpenCV REQUIRED )
-find_package(cv_bridge REQUIRED)
 
 include_directories( ${OpenCV_INCLUDE_DIRS} )
 
 if(SOURCE_IS_CAMERA)
   add_executable(vision_processing src/vision_processing_base.cpp)
+
+  find_package(OpenCV REQUIRED )
+  find_package(cv_bridge REQUIRED)
 
   ament_target_dependencies(vision_processing rclcpp sensor_msgs cv_bridge OpenCV)
 
