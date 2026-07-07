@@ -66,37 +66,52 @@ The launch file expects the `MicroXRCEAgent` executable to be available on your 
 MicroXRCEAgent --help
 ```
 
-## 6. Build the workspace
+## 6. Prepare the workspace sources
 
-From the ROS 2 workspace root:
+Clone the additional PX4 ROS interface repositories into the workspace source directory before building:
 
 ```bash
-cd ~/src/simulations/ros2_ws
+mkdir ~/drone/simulations/
+mkdir ~/drone/simulations/ros2_ws
+mkdir ~/drone/simulations/ros2_ws/src
+cd ~/drone/simulations/ros2_ws/src
+git clone https://github.com/PX4/px4_msgs.git
+git clone https://github.com/Auterion/px4-ros2-interface-lib.git px4_ros2_interface_library
+```
+
+Then build the workspace from the ROS 2 workspace root:
+
+```bash
+cd ~/drone/simulations/ros2_ws
 source /opt/ros/humble/setup.bash
 rosdep install --from-paths src --ignore-src -r -y
 colcon build --symlink-install
 source install/setup.bash
 ```
 
-## 7. Run the simulation
+## 7. Install and run QGroundControl (QGC)
+
+Install and start QGroundControl before launching the ROS 2 simulation stack. If you are using the bundled AppImage from this workspace, run:
+
+```bash
+chmod +x ~/drone/gcs/QGroundControl-x86_64.AppImage
+~/drone/gcs/QGroundControl-x86_64.AppImage
+```
+
+Keep QGroundControl running before you start the simulation so it can connect to the PX4 instance.
+
+## 8. Run the simulation
+
+In a separate terminal, start the ROS 2 stack:
 
 ```bash
 ros2 launch drone_system full_stack.launch.py
 ```
 
-## 8. Plot results
+After the Gazebo/PX4 stack is up, use QGroundControl to connect to the vehicle, arm the drone, and execute the mission from the mission/flight interface.
 
-The repository includes plotting helpers that can be used after a run:
+## 9. Plot results
 
-```bash
-python3 tools/plot_run.py
-```
-
-This generates plots for:
-- drone XY path vs. car XY path
-- message arrival rate over time
-- Gazebo real-time factor over time
-- drone altitude over time
 
 
 ## Expected behavior checks

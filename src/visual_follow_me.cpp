@@ -18,6 +18,8 @@
 #include "geometry_msgs/msg/point_stamped.hpp" // Added missing header
 #include <px4_msgs/msg/vehicle_command.hpp>
 
+
+
 #define DEBUG
 
 static const std::string kModeName = "drone_system";
