@@ -2,7 +2,7 @@
 import os
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import IncludeLaunchDescription, SetEnvironmentVariable, DeclareLaunchArgument, ExecuteProcess
+from launch.actions import IncludeLaunchDescription, SetEnvironmentVariable, DeclareLaunchArgument, ExecuteProcess, OpaqueFunction
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration, PythonExpression
 from launch_ros.actions import Node
@@ -11,7 +11,11 @@ from launch_ros.actions import Node
 #======================================= generate launch description ======================================
 def generate_launch_description():
 
-    px4_dir = os.path.expanduser('~/drone/PX4-Autopilot')
+    px4_dir = os.path.expanduser('~/src/PX4-Autopilot')
+    if not os.path.isdir(px4_dir):
+        alt_px4_dir = os.path.expanduser('~/drone/PX4-Autopilot')
+        if os.path.isdir(alt_px4_dir):
+            px4_dir = alt_px4_dir
     
     # Get package directories
     pkg_visual_follow = get_package_share_directory('drone_system')
@@ -26,9 +30,15 @@ def generate_launch_description():
     # --- Launch Arguments ---
     verbose_arg = DeclareLaunchArgument('verbose', default_value='True')
     headless_arg = DeclareLaunchArgument('headless', default_value='False')
+    px4_mode_arg = DeclareLaunchArgument(
+        'mode',
+        default_value='dev',
+        description='Use dev to build/run PX4 via make, or anything else to run the prebuilt binary'
+    )
 
     verbose = LaunchConfiguration('verbose')
     headless = LaunchConfiguration('headless')
+    px4_mode = LaunchConfiguration('mode')
 
     # --- Environment Variables ---
     # Set Gazebo resource path so it finds your custom models
@@ -58,18 +68,37 @@ def generate_launch_description():
     
 #=====================================================================================================
 #======================================= start px4 ==============================================================
-    start_px4 = ExecuteProcess(
-        cmd=[
-            'gnome-terminal', '--', 
-            'bash', '-c', 
-            f'cd {px4_dir} && make px4_sitl gz_x500_gimbal'
-        ],
-        additional_env={
-            'PX4_GZ_STANDALONE': '1',
-            'PX4_GZ_WORLD': 'drone_system'
-        },
-        output='screen'
-    )
+    def launch_px4(context, *args, **kwargs):
+        mode = context.perform_substitution(px4_mode).lower()
+
+        if mode == 'dev':
+            return [ExecuteProcess(
+                cmd=[
+                    'gnome-terminal', '--',
+                    'bash', '-c',
+                    f'cd {px4_dir} && make px4_sitl gz_x500_gimbal'
+                ],
+                additional_env={
+                    'PX4_GZ_STANDALONE': '1',
+                    'PX4_GZ_WORLD': 'drone_system'
+                },
+                output='screen'
+            )]
+
+        return [ExecuteProcess(
+            cmd=[
+                'gnome-terminal', '--',
+                'bash', '-c',
+                f'cd {px4_dir} && {px4_dir}/build/px4_sitl/bin/px4'
+            ],
+            additional_env={
+                'PX4_GZ_STANDALONE': '1',
+                'PX4_GZ_WORLD': 'drone_system'
+            },
+            output='screen'
+        )]
+
+    start_px4 = OpaqueFunction(function=launch_px4)
 #=====================================================================================================
 #======================================= ros_gz_bridge ========================================================
     ros_gz_bridge = Node(
@@ -96,23 +125,41 @@ def generate_launch_description():
 #========================================= dds agent ===================================================
     dds_agent_start = ExecuteProcess(
         cmd=[
-            'gnome-terminal', '--', 
             'bash', '-c', 
             f'MicroXRCEAgent udp4 -p 8888; exec bash'
         ],
+        #output='screen'
+    )
+
+#====================================================================================================
+#========================================= Car Position Publisher ==================================
+    trajectory_sim = ExecuteProcess(
+        cmd=[#'gnome-terminal', '--',
+            'bash', '-c', 
+            f'ros2 run drone_system trajectory_sim.py; exec bash'
+        ],
+        #output='screen'
+    )
+    visual_follow_me_node = ExecuteProcess(
+        cmd=['gnome-terminal', '--',
+            'bash', '-c', 
+            f'ros2 run drone_system visual_follow_me_node; exec bash'
+        ],
         output='screen'
     )
-#=====================================================================================================
-
+    
 #=====================================================================================================
 #======================================= return launch description ======================================
     return LaunchDescription([
         verbose_arg,
         headless_arg,
+        px4_mode_arg,
         gz_resource_path,
         gz_server_config,
         gz_sim,
         start_px4,
         dds_agent_start,
         ros_gz_bridge,
+        trajectory_sim,
+        visual_follow_me_node
     ])

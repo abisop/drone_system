@@ -21,7 +21,7 @@ class CarPositionPublisher(Node):
         self.declare_parameter('frame_id', 'map')
         self.declare_parameter('publish_rate_hz', 50)
         self.declare_parameter('radius', 10)
-        self.declare_parameter('target_velocity_mps', 10)
+        self.declare_parameter('target_velocity_mps', 2)
         self.declare_parameter('loop', True)
 
         self.topic_name = self.get_parameter('topic_name').value

@@ -1,17 +1,30 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <root>
- <tabbed_widget name="Main Window" parent="main_window">
+ <tabbed_widget parent="main_window" name="Main Window">
   <Tab containers="1" tab_name="tab1">
    <Container>
-    <DockSplitter count="1" orientation="-" sizes="1">
-     <DockArea name="...">
-      <plot mode="XYPlot" flip_x="false" line_width="1.0" flip_y="false">
-       <range left="-58.763748" right="154.946935" bottom="-4.571468" top="198.552927"/>
-       <limitY/>
-       <curve curve_y="/car/position/point/y" color="#1f77b4" curve_x="/car/position/point/x" name="/car/position/point/[x;y]"/>
-       <curve curve_y="/fmu/out/vehicle_odometry/position[1]" color="#d62728" curve_x="/fmu/out/vehicle_odometry/position[0]" name="/fmu/out/vehicle_odometry/position[[0];1]]"/>
-      </plot>
-     </DockArea>
+    <DockSplitter count="1" sizes="1" orientation="-">
+     <DockSplitter count="2" sizes="0.757062;0.242938" orientation="|">
+      <DockArea name="...">
+       <plot flip_x="false" mode="XYPlot" line_width="1.0" flip_y="false">
+        <range left="-8.764521" right="0.111575" top="10.760372" bottom="-0.570028"/>
+        <limitY/>
+        <curve curve_x="/car/position/point/x" curve_y="/car/position/point/y" name="/car/position/point/[x;y]" color="#1f77b4"/>
+        <curve curve_x="/fmu/out/vehicle_odometry/position[0]" curve_y="/fmu/out/vehicle_odometry/position[1]" name="/fmu/out/vehicle_odometry/position[[0];1]]" color="#d62728"/>
+       </plot>
+      </DockArea>
+      <DockArea name="...">
+       <plot flip_x="false" mode="TimeSeries" line_width="1.0" flip_y="false">
+        <range left="-8.764521" right="1783410622.265823" top="0.736289" bottom="0.317842"/>
+        <limitY/>
+        <curve name="/fmu/out/vehicle_odometry/position[2]" color="#1ac938">
+         <transform alias="/fmu/out/vehicle_odometry/position[2][Scale/Offset]" name="Scale/Offset">
+          <options value_scale="1.0" time_offset="0.0" value_offset="0.0"/>
+         </transform>
+        </curve>
+       </plot>
+      </DockArea>
+     </DockSplitter>
     </DockSplitter>
    </Container>
   </Tab>
@@ -56,6 +69,7 @@
  </Plugins>
  <!-- - - - - - - - - - - - - - - -->
  <previouslyLoaded_Datafiles/>
+ <previouslyLoaded_Streamer name="ROS2 Topic Subscriber"/>
  <!-- - - - - - - - - - - - - - - -->
  <customMathEquations/>
  <snippets/>

@@ -9,6 +9,8 @@
 #include <iostream>
 #include <memory>
 #include <string>
+#include <thread>
+#include <chrono>
 #include <Eigen/Eigen> // Required for Eigen::Vector3f
 
 #include "std_msgs/msg/int32_multi_array.hpp" 
@@ -138,7 +140,7 @@ private:
   // Callback mapping incoming /car/position points to the member variable 
   void update_target_position_to_ned(const geometry_msgs::msg::PointStamped::SharedPtr msg) {
       // Safely assign data to class variable matrix
-      received_position_in_ned = Eigen::Vector3f(msg->point.y, msg->point.x, - 20.0f);
+      received_position_in_ned = Eigen::Vector3f( msg->point.x,  msg->point.y, - 20.0f);
 
       has_received_position_ = true;
   }
@@ -165,8 +167,7 @@ private:
 using VisualFollowMeNode = px4_ros2::NodeWithMode<VisualFollowMeMode>;
 
 int main(int argc, char* argv[])
-{
-  rclcpp::init(argc, argv);
+{  std::this_thread::sleep_for(std::chrono::seconds(30));  rclcpp::init(argc, argv);
   std::cout << "============== NOW GOING TO EXECUTE FOLLOW ME MODE ===============" << std::endl;
   rclcpp::spin(std::make_shared<VisualFollowMeNode>("visual_follow_me", true));
   rclcpp::shutdown();

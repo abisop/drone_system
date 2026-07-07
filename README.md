@@ -1,39 +1,118 @@
-## Prerequisites:
+# drone_system
 
-- Docker Installed
+This project runs a ROS 2 + Gazebo + PX4 simulation stack. For a fresh Ubuntu machine, the following steps are a practical baseline for getting the stack up and running.
 
+> The commands below assume Ubuntu 22.04/24.04 and ROS 2 Humble. If you use a different ROS 2 distro, adjust the package names accordingly.
 
-## Instructions to Reproduce the simulation
-> Befor Proceeding Install docker and login into your account 
+## 1. Install base system dependencies
 
-1) Installation
+```bash
+sudo apt update
+sudo apt install -y \
+  build-essential cmake pkg-config git curl wget gnupg lsb-release \
+  software-properties-common python3-pip python3-venv \
+  python3-colcon-common-extensions python3-rosdep gnome-terminal
+```
 
-2) Run the simulation
-    > ros2 launch drone_system full_stack.launch.py
+## 2. Install ROS 2
 
+```bash
+sudo locale-gen en_US en_US.UTF-8
+sudo update-locale LC_ALL=en_US.UTF-8 LANG=en_US.UTF-8
 
-2) Plot - tools/plot_run.py 
+sudo apt install -y software-properties-common
+sudo add-apt-repository universe
 
-    > Generates from a log file:  
-    > Drone XY path vs. car XY path  
-    > Message arrival rate over time  
-    > Gazebo real-time factor over time  
-    > Drone altitude over time  
+sudo curl -sSL https://raw.githubusercontent.com/ros/rosdistro/master/ros.key \
+  -o /usr/share/keyrings/ros-archive-keyring.gpg
 
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/ros-archive-keyring.gpg] http://packages.ros.org/ros2/ubuntu $(. /etc/os-release && echo $UBUNTU_CODENAME) main" \
+  | sudo tee /etc/apt/sources.list.d/ros2.list > /dev/null
 
-## Tests 
+sudo apt update
+sudo apt install -y ros-humble-desktop
 
-| Failure | Required Response |
+echo "source /opt/ros/humble/setup.bash" >> ~/.bashrc
+source ~/.bashrc
+
+sudo apt install -y python3-rosdep
+sudo rosdep init
+rosdep update
+```
+
+## 3. Install Gazebo / ROS-GZ support
+
+```bash
+sudo apt install -y ros-humble-ros-gz ros-humble-gazebo-msgs ros-humble-gazebo-ros
+```
+
+## 4. Install PX4 dependencies
+
+```bash
+mkdir -p ~/drone
+cd ~/drone
+git clone https://github.com/PX4/PX4-Autopilot.git
+cd ~/drone/PX4-Autopilot
+bash Tools/setup/ubuntu.sh
+```
+
+This gives you the PX4 SITL toolchain needed by the launch file.
+
+## 5. Install Micro XRCE-DDS Agent
+
+The launch file expects the `MicroXRCEAgent` executable to be available on your PATH. Install it from the official project instructions or from your preferred package source and confirm it runs:
+
+```bash
+MicroXRCEAgent --help
+```
+
+## 6. Build the workspace
+
+From the ROS 2 workspace root:
+
+```bash
+cd ~/src/simulations/ros2_ws
+source /opt/ros/humble/setup.bash
+rosdep install --from-paths src --ignore-src -r -y
+colcon build --symlink-install
+source install/setup.bash
+```
+
+## 7. Run the simulation
+
+```bash
+ros2 launch drone_system full_stack.launch.py
+```
+
+## 8. Plot results
+
+The repository includes plotting helpers that can be used after a run:
+
+```bash
+python3 tools/plot_run.py
+```
+
+This generates plots for:
+- drone XY path vs. car XY path
+- message arrival rate over time
+- Gazebo real-time factor over time
+- drone altitude over time
+
+## Notes
+
+- If a package is missing during build, rerun `rosdep install --from-paths src --ignore-src -r -y`.
+- If PX4 or Gazebo fail to start, verify that the required environment variables and binaries are available in your shell.
+- The launch file starts PX4, Gazebo, the ROS-GZ bridge, and the ROS 2 node set, so it is expected to be run from a shell where the workspace has been sourced.
+
+## Expected behavior checks
+
+| Failure | Expected response |
 |---|---|
-| Car Position stops arriving (>200ms gap) | Drone hovers, error logged with timestamp |
-| PX4 fails to arm | Retry 3 times, then shut down cleanly | 
-| Position update jumps >5m in one step | Discard, log warning, hold last valid position |
-Gazebo real-time factor drops below 0.8 | Log warning every 5 secons until it recovers
+| Car position stops arriving for too long | Drone should hover and the node should log a warning/error with a timestamp |
+| PX4 fails to arm | Retry a few times and shut down cleanly |
+| Position update jumps too far in one step | Reject the update, log a warning, and keep the last valid position |
+| Gazebo real-time factor drops too low | Log a warning until the simulation recovers |
 
-> All thresholds live in config/params.yaml. Nothing hardcoded.
-
-
-
-
+> Thresholds live in the package configuration and should be adjusted there rather than hardcoded in the source.
 
 
