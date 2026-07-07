@@ -98,11 +98,6 @@ This generates plots for:
 - Gazebo real-time factor over time
 - drone altitude over time
 
-## Notes
-
-- If a package is missing during build, rerun `rosdep install --from-paths src --ignore-src -r -y`.
-- If PX4 or Gazebo fail to start, verify that the required environment variables and binaries are available in your shell.
-- The launch file starts PX4, Gazebo, the ROS-GZ bridge, and the ROS 2 node set, so it is expected to be run from a shell where the workspace has been sourced.
 
 ## Expected behavior checks
 

@@ -56,7 +56,7 @@ target_link_libraries(visual_follow_me_node
   rclcpp::rclcpp
 )
 
-ament_target_dependencies(visual_follow_me_node rclcpp sensor_msgs cv_bridge OpenCV keyboard_msgs)
+ament_target_dependencies(visual_follow_me_node rclcpp sensor_msgs)
 
 install(TARGETS visual_follow_me_node
   DESTINATION lib/${PROJECT_NAME}
